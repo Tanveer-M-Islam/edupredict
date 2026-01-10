@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPredict | Student Success Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #27ae60;
+            --danger-color: #e74c3c;
+            --bg-color: #f4f7f6;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 500px;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            border-top: 8px solid var(--accent-color);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header i {
+            font-size: 50px;
+            color: var(--accent-color);
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            margin: 0;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        p.subtitle {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: 0.9rem;
+        }
+
+        label i {
+            margin-right: 8px;
+            color: var(--accent-color);
+            width: 20px;
+        }
+
+        small {
+            display: block;
+            color: #95a5a6;
+            margin-bottom: 5px;
+            font-size: 0.75rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #edf2f7;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--accent-color);
+            background-color: #fcfdfe;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        #result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 1.1rem;
+            display: none; /* Hidden until results come in */
+        }
+
+        /* Animation for result appearing */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+            display: block !important;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <i class="fas fa-user-graduate"></i>
+        <h2>EduPredict</h2>
+        <p class="subtitle">Student Academic Risk Analyzer</p>
+    </header>
+
+    <form id="studentForm">
+        <div class="input-group">
+            <label for="G1"><i class="fas fa-file-invoice"></i>G1 (1st Term Grade)</label>
+            <small>Scale: 0 (lowest) to 20 (perfect)</small>
+            <input type="number" id="G1" name="G1" min="0" max="20" placeholder="e.g. 15" required>
+        </div>
+
+        <div class="input-group">
+            <label for="G2"><i class="fas fa-file-signature"></i>G2 (2nd Term Grade)</label>
+            <small>Current progress scale: 0 to 20</small>
+            <input type="number" id="G2" name="G2" min="0" max="20" placeholder="e.g. 14" required>
+        </div>
+
+        <div class="input-group">
+            <label for="studytime"><i class="fas fa-book-open"></i>Weekly Study Time</label>
+            <select id="studytime" name="studytime" required>
+                <option value="" disabled selected>Select study workload...</option>
+                <option value="1">Less than 2 hours</option>
+                <option value="2">2 to 5 hours</option>
+                <option value="3">5 to 10 hours</option>
+                <option value="4">More than 10 hours</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label for="failures"><i class="fas fa-exclamation-circle"></i>Past Class Failures</label>
+            <small>Number of previous unsuccessful attempts (0-3)</small>
+            <input type="number" id="failures" name="failures" min="0" max="3" placeholder="0" required>
+        </div>
+
+        <div class="input-group">
+            <label for="absences"><i class="fas fa-calendar-times"></i>Total Absences</label>
+            <small>Total days missed (suggested max: 93)</small>
+            <input type="number" id="absences" name="absences" min="0" max="100" placeholder="0" required>
+        </div>
+
+        <button type="submit" id="predictBtn">Analyze Performance</button>
+    </form>
+
+    <div id="result"></div>
+</div>
+
+<script>
+    const form = document.getElementById('studentForm');
+    const resultDiv = document.getElementById('result');
+    const btn = document.getElementById('predictBtn');
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        // Visual feedback
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        btn.disabled = true;
+
+        const formData = new FormData(form);
+        const data = {};
+        formData.forEach((value, key) => {
+            data[key] = Number(value);
+        });
+
+        try {
+            const response = await fetch('/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+            
+            resultDiv.classList.add('fade-in');
+            
+            if(result.error){
+                resultDiv.style.backgroundColor = '#fdedec';
+                resultDiv.style.color = '#e74c3c';
+                resultDiv.innerHTML = `<i class="fas fa-bug"></i> Error: ${result.error}`;
+            } else {
+                const isAtRisk = result.prediction === 1;
+                const riskText = isAtRisk ? "At-Risk" : "Not At-Risk";
+                const prob = (result.probability * 100).toFixed(1);
+                
+                // Color coding based on result
+                resultDiv.style.backgroundColor = isAtRisk ? '#fdedec' : '#ebf5fb';
+                resultDiv.style.color = isAtRisk ? '#e74c3c' : '#2980b9';
+                resultDiv.style.border = isAtRisk ? '1px solid #fadbd8' : '1px solid #d6eaf8';
+                
+                resultDiv.innerHTML = `
+                    <i class="fas ${isAtRisk ? 'fa-triangle-exclamation' : 'fa-circle-check'}"></i>
+                    <div style="font-weight:600; font-size: 1.2rem;">Prediction: ${riskText}</div>
+                    <div style="font-size: 0.9rem; margin-top: 5px;">Probability of Risk: ${prob}%</div>
+                `;
+            }
+        } catch (err) {
+            resultDiv.classList.add('fade-in');
+            resultDiv.innerHTML = "Server connection lost.";
+        } finally {
+            btn.innerHTML = 'Analyze Performance';
+            btn.disabled = false;
+        }
+    });
+</script>
+
+</body>
+</html>
